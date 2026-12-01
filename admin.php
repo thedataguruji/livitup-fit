@@ -18,7 +18,7 @@ try {
     $fatal = $e->getMessage();
 }
 $adminPass = (string) ($cfg['admin_password'] ?? '');
-if (!isset($fatal) && ($adminPass === '' || $adminPass === 'CHANGE_ME' || strlen($adminPass) < 8)) {
+if (!isset($fatal) && (lv_is_placeholder($adminPass) || strlen($adminPass) < 8)) {
     $fatal = "Set an 'admin_password' of at least 8 characters in config.php to use this page.";
 }
 

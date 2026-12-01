@@ -39,11 +39,17 @@ function lv_config(): array
     }
     $cfg = require $path;
     foreach (['db_name', 'db_user', 'db_pass'] as $key) {
-        if (empty($cfg[$key]) || $cfg[$key] === 'CHANGE_ME') {
-            throw new RuntimeException("config.php: '$key' is not filled in");
+        if (lv_is_placeholder($cfg[$key] ?? '')) {
+            throw new RuntimeException("config.php still has a placeholder for '$key'. Open config.php in cPanel File Manager and replace it with the real value from cPanel → MySQL Databases.");
         }
     }
     return $cfg;
+}
+
+function lv_is_placeholder(mixed $value): bool
+{
+    $v = trim((string) $value);
+    return $v === '' || preg_match('/^(CHANGE_ME|PASTE_|CHOOSE_)/', $v) === 1;
 }
 
 function lv_db(): PDO
