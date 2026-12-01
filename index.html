@@ -356,6 +356,16 @@ section{padding:118px 0;}
 .begin h2{color:#fbf7ee; font-size:clamp(2.1rem,4vw,3.2rem);}
 .begin p{color:var(--deep-text-muted); font-size:1.08rem; max-width:48ch;}
 .begin .btn-primary{margin-top:6px;}
+.book-hint{font-family:'Stub Mono',monospace; font-size:.72rem; letter-spacing:.06em; color:var(--deep-text-muted); opacity:.8; margin-top:-10px !important;}
+.book-panel{
+  position:relative; margin-top:52px; max-width:760px; border-radius:10px; overflow:hidden;
+  background:var(--surface); box-shadow:var(--shadow);
+}
+.book-panel iframe{display:block; width:100%; height:1300px; border:none; background:var(--surface);}
+@media (max-width:640px){
+  .book-panel{margin-top:36px; border-radius:6px;}
+  .book-panel iframe{height:1420px;}
+}
 
 /* ============ FOOTER ============ */
 footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36px;}
@@ -749,6 +759,15 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
       <h2>Begin before the city wakes.</h2>
       <p>One practitioner. One lineage. A practice built around your body, not a class schedule.</p>
       <a class="btn btn-primary" href="https://forms.gle/JhbFARMDFSuaWXqg7" target="_blank" rel="noopener">Book Your Assessment <span class="arrow">→</span></a>
+      <p class="book-hint">Or fill it in right here ↓</p>
+    </div>
+    <div class="book-panel reveal" id="book">
+      <iframe
+        src="https://docs.google.com/forms/d/e/1FAIpQLSe9PGrjsD99eQbJ6zaENFiwAmF2r-Uip6WBkKyw3HhXpG8IsQ/viewform?embedded=true"
+        title="Book your assessment — livitup.fit"
+        loading="lazy">
+        Loading…
+      </iframe>
     </div>
   </div>
 </section>
