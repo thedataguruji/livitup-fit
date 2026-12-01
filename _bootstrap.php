@@ -101,14 +101,39 @@ function lv_ensure_schema(PDO $pdo): void
     $defs[] = "KEY idx_status (status)";
     $pdo->exec('CREATE TABLE IF NOT EXISTS bookings (' . implode(', ', $defs) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
-    $existing = array_column($pdo->query('SHOW COLUMNS FROM bookings')->fetchAll(), 'Field');
+    $existing = array_column($pdo->query('SHOW COLUMNS FROM bookings')->fetchAll(), 'Null', 'Field');
     foreach ($columns as $name => $type) {
-        if (!in_array($name, $existing, true)) {
+        if (!isset($existing[$name])) {
             $pdo->exec("ALTER TABLE bookings ADD COLUMN `$name` $type");
         }
     }
     // The original snippet made medical_notes NOT NULL; it is optional when "None of these" is picked.
-    $pdo->exec('ALTER TABLE bookings MODIFY medical_notes TEXT NULL');
+    if (($existing['medical_notes'] ?? 'YES') === 'NO') {
+        $pdo->exec('ALTER TABLE bookings MODIFY medical_notes TEXT NULL');
+    }
+}
+
+// Turns a database error into a plain-English fix for the admin page.
+function lv_db_hint(Throwable $e): string
+{
+    $m = $e->getMessage();
+    $code = $e instanceof PDOException ? (int) ($e->errorInfo[1] ?? 0) : 0;
+    if ($code === 1045 || str_contains($m, '1045')) {
+        return "The database username or password in config.php doesn't match. Use the full username as cPanel shows it (with the account prefix, e.g. abc123_app). If the password has a quote ' or a backslash \\ in it, set a new password in cPanel → MySQL Databases without those characters, and paste it again.";
+    }
+    if ($code === 1049 || str_contains($m, '1049')) {
+        return "config.php names a database that doesn't exist. Use the full database name exactly as cPanel → MySQL Databases lists it, including the account prefix (e.g. abc123_bookings).";
+    }
+    if ($code === 1044 || $code === 1142 || str_contains($m, '1044') || str_contains($m, '1142')) {
+        return "This database user isn't allowed into the database named in config.php. Check two things: (1) 'db_name' must be the full name exactly as cPanel → MySQL Databases lists it, including the account prefix (e.g. abc123_bookings, not just bookings). (2) In cPanel → MySQL Databases → 'Add User To Database', pick this user and this database, and tick ALL PRIVILEGES.";
+    }
+    if ($code === 2002 || str_contains($m, '2002') || str_contains($m, 'getaddrinfo')) {
+        return "PHP can't reach the database server. Set 'db_host' to 'localhost' in config.php.";
+    }
+    if ($e instanceof RuntimeException) {
+        return $m;
+    }
+    return 'Send this error message to your developer.';
 }
 
 function lv_client_ip(): string

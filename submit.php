@@ -15,11 +15,12 @@ function respond(bool $ok, int $status, array $payload, bool $json): never
         echo json_encode(['ok' => $ok] + $payload, JSON_UNESCAPED_UNICODE);
         exit;
     }
-    $title = $ok ? 'Thank you' : 'Something needs fixing';
+    $title = $ok ? 'Thank you' : ($status === 422 ? 'A few details need another look' : "Your details didn't reach us");
     $body = $ok
         ? '<p>We have your details. Expect a call or WhatsApp from us within 24 hours to set up your assessment.</p>'
         : '<p>' . lv_h($payload['message'] ?? 'Please go back and check the form.') . '</p>'
-          . (!empty($payload['errors']) ? '<ul><li>' . implode('</li><li>', array_map('lv_h', $payload['errors'])) . '</li></ul>' : '');
+          . (!empty($payload['errors']) ? '<ul><li>' . implode('</li><li>', array_map('lv_h', $payload['errors'])) . '</li></ul>' : '')
+          . ($status !== 422 ? '<p><a href="https://wa.me/919833182200">Message us on WhatsApp instead</a>, or try again in a minute.</p>' : '');
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>' . $title . ' — livitup.fit</title><style>body{margin:0;font-family:Georgia,serif;background:#1b2338;color:#eef0f6;display:grid;place-items:center;min-height:100vh;padding:24px}'
@@ -125,7 +126,7 @@ try {
     $recent = $db->prepare('SELECT COUNT(*) FROM bookings WHERE ip_hash = ? AND created_at > (NOW() - INTERVAL 1 HOUR)');
     $recent->execute([lv_ip_hash()]);
     if ((int) $recent->fetchColumn() >= 5) {
-        respond(false, 429, ['message' => 'We have already received several requests from you. We will be in touch soon — or WhatsApp us on 98331 82200.'], $wantsJson);
+        respond(false, 429, ['message' => "We've already received a few requests from this connection, so we'll be in touch soon."], $wantsJson);
     }
 
     $stmt = $db->prepare(
@@ -141,7 +142,7 @@ try {
     $id = (int) $db->lastInsertId();
 } catch (Throwable $e) {
     error_log('[livitup submit] ' . $e->getMessage());
-    respond(false, 500, ['message' => 'We could not save your details just now. Please try again in a minute, or WhatsApp us on 98331 82200.'], $wantsJson);
+    respond(false, 500, ['message' => "The problem is on our side — nothing you entered is wrong."], $wantsJson);
 }
 
 $notify = trim((string) (lv_config()['notify_email'] ?? ''));

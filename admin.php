@@ -66,6 +66,16 @@ if (!isset($fatal) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $authed = !isset($fatal) && !empty($_SESSION['authed']);
 
 if ($authed) {
+    try {
+        lv_db();
+    } catch (Throwable $e) {
+        error_log('[livitup admin] ' . $e->getMessage());
+        $dbError = $e->getMessage();
+        $dbHint = lv_db_hint($e);
+    }
+}
+
+if ($authed && !isset($dbError)) {
     $db = lv_db();
     $q = trim((string) ($_GET['q'] ?? ''));
     $status = $_GET['status'] ?? '';
@@ -169,6 +179,11 @@ summary::-webkit-details-marker{display:none}
 .login input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);margin-bottom:12px}
 .login .btn{width:100%;justify-content:center;padding:11px}
 .error{color:var(--err);font-size:.88rem;margin:0 0 12px}
+.setup{max-width:560px;margin-top:6vh}
+.setup .fix{color:var(--text);background:var(--flag);border-radius:8px;padding:14px 16px;line-height:1.55}
+.setup details{border:0;background:none;margin-top:8px}
+.setup summary{display:block;padding:0;color:var(--muted);font-size:.85rem}
+.setup code{display:block;margin-top:8px;font-size:.8rem;white-space:pre-wrap;word-break:break-word;color:var(--muted)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}summary{grid-template-columns:1fr auto}summary .contact,summary .chips{display:none}.body{grid-template-columns:1fr}.body dl{grid-template-columns:110px 1fr}}
 </style>
@@ -185,6 +200,20 @@ summary::-webkit-details-marker{display:none}
     <input type="password" name="password" placeholder="Admin password" autocomplete="current-password" autofocus required>
     <button class="btn primary" type="submit">Sign in</button>
   </form>
+<?php elseif (isset($dbError)): ?>
+  <header>
+    <h1>livitup.fit · Bookings</h1>
+    <form method="post"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="action" value="logout"><button class="btn" type="submit">Sign out</button></form>
+  </header>
+  <main>
+    <div class="login setup">
+      <h1>The database isn't connecting yet</h1>
+      <p>Bookings can't be saved until this is fixed. Here's what to change:</p>
+      <p class="fix"><?= lv_h($dbHint) ?></p>
+      <p>After updating config.php or cPanel, reload this page.</p>
+      <details><summary>Technical detail</summary><code><?= lv_h($dbError) ?></code></details>
+    </div>
+  </main>
 <?php else: ?>
   <header>
     <h1>livitup.fit · Bookings</h1>
