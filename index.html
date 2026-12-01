@@ -350,21 +350,163 @@ section{padding:118px 0;}
 .words-nav button:hover{border-color:var(--accent); color:var(--accent);}
 
 /* ============ BEGIN / CTA ============ */
-.begin{background:linear-gradient(165deg, var(--deep) 0%, var(--deep-2) 100%); color:var(--deep-text); text-align:left; position:relative; overflow:hidden;}
-.begin::after{content:""; position:absolute; right:-10%; top:-20%; width:60%; height:140%; background:radial-gradient(circle, rgba(201,132,47,.22), transparent 70%); pointer-events:none;}
-.begin-inner{position:relative; display:flex; flex-direction:column; gap:26px; max-width:640px;}
-.begin h2{color:#fbf7ee; font-size:clamp(2.1rem,4vw,3.2rem);}
-.begin p{color:var(--deep-text-muted); font-size:1.08rem; max-width:48ch;}
-.begin .btn-primary{margin-top:6px;}
-.book-hint{font-family:'Stub Mono',monospace; font-size:.72rem; letter-spacing:.06em; color:var(--deep-text-muted); opacity:.8; margin-top:-10px !important;}
-.book-panel{
-  position:relative; margin-top:52px; max-width:760px; border-radius:10px; overflow:hidden;
-  background:var(--surface); box-shadow:var(--shadow);
+.begin{background:linear-gradient(165deg, var(--deep) 0%, var(--deep-2) 100%); color:var(--deep-text); text-align:left; position:relative; overflow:hidden; overflow:clip;}
+.begin::after{content:""; position:absolute; right:-15%; top:-12%; width:min(760px,90%); aspect-ratio:1; background:radial-gradient(closest-side, rgba(201,132,47,.22), transparent); pointer-events:none;}
+:root{--err:#a8392f;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--err:#ef8a78;} }
+:root[data-theme="dark"]{--err:#ef8a78;}
+
+.begin-grid{display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:64px; align-items:start; position:relative; z-index:1;}
+.begin-inner{position:sticky; top:110px; display:flex; flex-direction:column; gap:24px;}
+.begin h2{color:#fbf7ee; font-size:clamp(2.1rem,3.6vw,3rem); line-height:1.12;}
+.begin-lede{color:var(--deep-text-muted); font-size:1.08rem; max-width:44ch;}
+.next-steps{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:18px; counter-reset:none;}
+.next-steps li{display:flex; gap:16px; align-items:flex-start;}
+.ns-num{flex:none; width:30px; height:30px; border-radius:50%; border:1px solid rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center; font-family:'Stub Mono',monospace; font-size:.74rem; color:var(--accent-2);}
+.next-steps strong{display:block; color:var(--deep-text); font-weight:500; font-size:.98rem;}
+.next-steps li span:not(.ns-num){display:block; color:var(--deep-text-muted); font-size:.9rem; margin-top:2px;}
+.begin-alt{color:var(--deep-text-muted); font-size:.92rem; padding-top:20px; border-top:1px solid rgba(255,255,255,.1);}
+.begin-alt a{display:inline-flex; align-items:center; gap:7px; color:var(--accent-2); margin-left:4px; border-bottom:1px solid transparent; transition:border-color .2s ease;}
+.begin-alt a:hover{border-color:var(--accent-2);}
+.begin-alt svg{width:16px; height:16px;}
+#book{scroll-margin-top:90px;}
+
+.book-card{background:var(--surface); color:var(--text); border-radius:12px; box-shadow:0 30px 60px -30px rgba(0,0,0,.55); padding:34px 36px 32px; position:relative;}
+.bk{margin:0;}
+.bk fieldset{border:0; margin:0; padding:0; min-width:0;}
+.bk-head{display:flex; flex-direction:column; gap:12px; margin-bottom:26px;}
+.bk-progress{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+.bk-progress span{height:3px; border-radius:3px; background:var(--line); position:relative; overflow:hidden;}
+.bk-progress span::after{content:""; position:absolute; inset:0; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .45s cubic-bezier(.22,.61,.36,1);}
+.bk-progress span.on::after{transform:scaleX(1);}
+.bk-stepline{font-family:'Stub Mono',monospace; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); display:flex; gap:8px;}
+.bk-dot{opacity:.5;}
+.bk-restore{display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--bg); border-radius:8px; padding:10px 14px; font-size:.86rem; color:var(--text-muted); margin:-8px 0 22px;}
+.bk-restore button{background:none; border:none; color:var(--accent); font:inherit; font-weight:500; cursor:pointer; padding:0;}
+.bk-legend{font-family:'Fraunces Disp',Georgia,serif; font-size:1.55rem; font-weight:500; color:var(--text); padding:0; margin:0 0 22px; text-wrap:balance;}
+.bk-step{display:flex; flex-direction:column; gap:18px;}
+.js .bk-step:not(.active){display:none;}
+.js .bk-step.active{animation:bkIn .4s cubic-bezier(.22,.61,.36,1);}
+@keyframes bkIn{from{opacity:0; transform:translateX(14px);} to{opacity:1; transform:none;}}
+.js .bk-step.active.from-left{animation-name:bkInLeft;}
+@keyframes bkInLeft{from{opacity:0; transform:translateX(-14px);} to{opacity:1; transform:none;}}
+html:not(.js) .bk-head, html:not(.js) .bk-next, html:not(.js) .bk-back{display:none;}
+html:not(.js) .bk-step + .bk-step{margin-top:34px; padding-top:30px; border-top:1px solid var(--line);}
+
+.bk-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.bk-field{display:flex; flex-direction:column; gap:7px;}
+.bk-field > label, .bk-label{font-size:.88rem; font-weight:500; color:var(--text); display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+.bk-opt{font-family:'Stub Mono',monospace; font-size:.64rem; letter-spacing:.07em; text-transform:uppercase; color:var(--text-muted); font-weight:500;}
+.bk-sub{margin-top:8px;}
+.bk input[type="text"], .bk input[type="email"], .bk input[type="tel"], .bk textarea{
+  width:100%; font-family:'Field Sans',sans-serif; font-size:1rem; color:var(--text); background:var(--bg);
+  border:1px solid var(--line); border-radius:7px; padding:12px 14px; transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
 }
-.book-panel iframe{display:block; width:100%; height:1300px; border:none; background:var(--surface);}
+.bk textarea{resize:vertical; min-height:52px; line-height:1.5;}
+.bk input::placeholder, .bk textarea::placeholder{color:var(--text-muted); opacity:.6;}
+.bk input:focus, .bk textarea:focus{outline:none; border-color:var(--accent); background:var(--surface); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);}
+.bk [aria-invalid="true"]{border-color:var(--err) !important;}
+.bk-tel{display:flex; align-items:stretch; position:relative;}
+.bk-prefix{display:flex; align-items:center; padding:0 12px; background:var(--surface-2); border:1px solid var(--line); border-right:0; border-radius:7px 0 0 7px; font-family:'Stub Mono',monospace; font-size:.85rem; color:var(--text-muted);}
+.bk-tel input{border-radius:0 7px 7px 0 !important;}
+.bk-tel.intl .bk-prefix{display:none;}
+.bk-tel.intl input{border-radius:7px !important;}
+.bk-hint{font-size:.78rem; color:var(--text-muted); margin:0;}
+.bk-err{font-size:.8rem; color:var(--err); margin:0; min-height:0;}
+.bk-err:empty{display:none;}
+.bk-suggest{font-size:.82rem; color:var(--text-muted); margin:0;}
+.bk-suggest button{background:none; border:none; padding:0; font:inherit; color:var(--accent); font-weight:500; cursor:pointer; text-decoration:underline; text-underline-offset:2px;}
+
+.bk-group{display:flex; flex-direction:column; gap:12px;}
+.bk-choices{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.bk-choice, .bk-pill, .bk-check{position:relative; cursor:pointer;}
+.bk-choice input, .bk-pill input, .bk-check input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;}
+.bk-choice-box{display:grid; grid-template-columns:auto 1fr auto; grid-template-rows:auto auto; column-gap:12px; align-items:center; padding:14px 14px; border:1px solid var(--line); border-radius:9px; background:var(--bg); transition:border-color .2s ease, background .2s ease, transform .15s ease;}
+.bk-choice-box .bk-ico{grid-row:1 / span 2; width:26px; height:26px; color:var(--moss);}
+.bk-choice-box b{font-weight:500; font-size:.94rem; color:var(--text);}
+.bk-choice-box small{grid-column:2; font-size:.8rem; color:var(--text-muted);}
+.bk-tick{grid-row:1 / span 2; grid-column:3; width:20px; height:20px; padding:3px; border-radius:50%; border:1px solid var(--line); color:transparent; transition:all .2s ease;}
+.bk-choice:hover .bk-choice-box{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));}
+.bk-choice input:checked + .bk-choice-box{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 9%, var(--surface));}
+.bk-choice input:checked + .bk-choice-box .bk-tick{background:var(--accent); border-color:var(--accent); color:var(--on-accent);}
+.bk-choice input:checked + .bk-choice-box .bk-ico{color:var(--accent);}
+.bk-choice input:focus-visible + .bk-choice-box, .bk-pill input:focus-visible + span, .bk-check input:focus-visible + .bk-check-box{outline:2px solid var(--accent); outline-offset:2px;}
+.bk-choice:active .bk-choice-box{transform:scale(.99);}
+
+.bk-prefs{display:flex; flex-direction:column; gap:14px; padding:18px; background:var(--bg); border-radius:10px;}
+.bk-pref{display:grid; grid-template-columns:118px 1fr; gap:12px; align-items:center;}
+.bk-pref-name{font-family:'Stub Mono',monospace; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted);}
+.bk-pills{display:flex; flex-wrap:wrap; gap:7px;}
+.bk-pill span{display:inline-block; padding:7px 13px; border:1px solid var(--line); border-radius:999px; font-size:.84rem; color:var(--text); background:var(--surface); transition:all .18s ease; user-select:none;}
+.bk-pill:hover span{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));}
+.bk-pill input:checked + span{background:var(--text); color:var(--surface); border-color:var(--text);}
+.bk-note{font-size:.84rem; color:var(--text-muted); background:color-mix(in srgb, var(--moss) 10%, var(--surface)); border-left:2px solid var(--moss); padding:10px 14px; border-radius:0 6px 6px 0; margin:0;}
+
+.bk-intro{display:flex; gap:10px; align-items:flex-start; font-size:.88rem; color:var(--text-muted); margin:-8px 0 2px;}
+.bk-intro svg{flex:none; width:16px; height:16px; margin-top:2px; color:var(--moss);}
+.bk-checks{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+.bk-checks .bk-check{padding:12px 14px; border-top:1px solid var(--line); background:var(--bg); transition:background .18s ease;}
+.bk-checks .bk-check:first-child{border-top:0;}
+.bk-checks .bk-check:hover{background:color-mix(in srgb, var(--accent) 5%, var(--bg));}
+.bk-check{display:flex; gap:12px; align-items:flex-start; font-size:.9rem; color:var(--text); line-height:1.45;}
+.bk-check-box{flex:none; width:19px; height:19px; margin-top:1px; border:1.5px solid color-mix(in srgb, var(--text) 35%, transparent); border-radius:5px; display:flex; align-items:center; justify-content:center; transition:all .18s ease; background:var(--surface);}
+.bk-check-box svg{width:13px; height:13px; color:var(--on-accent); opacity:0; transform:scale(.6); transition:all .18s ease;}
+.bk-check input:checked + .bk-check-box{background:var(--accent); border-color:var(--accent);}
+.bk-check input:checked + .bk-check-box svg{opacity:1; transform:none;}
+.bk-checks .bk-check:has(input:checked){background:color-mix(in srgb, var(--accent) 8%, var(--surface));}
+.bk-check-none{font-weight:500;}
+.bk-consent{font-size:.86rem; color:var(--text-muted); margin-top:4px;}
+
+.book-card [hidden]{display:none !important;}
+button.btn{border:1px solid transparent; cursor:pointer;}
+button.btn-primary{border-color:var(--accent);}
+button.btn-ghost{border-color:var(--line);}
+.bk-group.has-err .bk-choice-box, .bk-group.has-err .bk-checks{border-color:var(--err);}
+.yoga-modal-cta{align-self:flex-start; margin-top:8px;}
+.bk-hp{position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden;}
+.bk-banner{font-size:.88rem; color:var(--err); background:color-mix(in srgb, var(--err) 9%, var(--surface)); border:1px solid color-mix(in srgb, var(--err) 30%, transparent); padding:12px 14px; border-radius:8px;}
+.bk-banner a{color:inherit; font-weight:600;}
+
+.bk-actions{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; padding-top:20px; border-top:1px solid var(--line);}
+.bk-actions .bk-next:only-child, .bk-actions .bk-submit:only-child{margin-left:auto;}
+.bk .btn-ghost{color:var(--text); border-color:var(--line); background:transparent;}
+.bk .btn-ghost:hover{color:var(--accent); border-color:var(--accent);}
+.bk .btn-primary{box-shadow:none;}
+.bk-submit{position:relative;}
+.bk-spinner{display:none; width:14px; height:14px; border:2px solid color-mix(in srgb, var(--on-accent) 30%, transparent); border-top-color:var(--on-accent); border-radius:50%; animation:bkSpin .7s linear infinite;}
+.bk-submit.is-loading .bk-spinner{display:inline-block;}
+.bk-submit.is-loading .arrow{display:none;}
+.bk-submit.is-loading{pointer-events:none; opacity:.85;}
+@keyframes bkSpin{to{transform:rotate(360deg);}}
+
+.bk-done{text-align:center; padding:18px 4px 6px; display:flex; flex-direction:column; align-items:center; gap:14px; outline:none;}
+.bk-done[hidden]{display:none;}
+.bk-done-mark{width:64px; height:64px; fill:none; stroke:var(--moss); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.bk-done-mark circle{stroke-dasharray:151; stroke-dashoffset:151; animation:bkDraw .7s ease-out forwards;}
+.bk-done-mark path{stroke-dasharray:36; stroke-dashoffset:36; animation:bkDraw .4s .55s ease-out forwards;}
+@keyframes bkDraw{to{stroke-dashoffset:0;}}
+.bk-done h3{font-size:1.9rem; color:var(--text);}
+.bk-done > p{color:var(--text-muted); max-width:40ch; font-size:.98rem;}
+.bk-summary{display:grid; grid-template-columns:auto 1fr; gap:8px 18px; text-align:left; background:var(--bg); border-radius:10px; padding:16px 20px; margin:6px 0 4px; font-size:.88rem; width:100%; max-width:420px;}
+.bk-summary dt{font-family:'Stub Mono',monospace; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); padding-top:2px;}
+.bk-summary dd{margin:0; color:var(--text);}
+.bk-done-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+.bk-btn-ico{width:16px; height:16px;}
+
+@media (prefers-reduced-motion: reduce){
+  .js .bk-step.active{animation:none;}
+  .bk-done-mark circle, .bk-done-mark path{animation:none; stroke-dashoffset:0;}
+}
+@media (max-width:980px){
+  .begin-grid{grid-template-columns:1fr; gap:40px;}
+  .begin-inner{position:static;}
+}
 @media (max-width:640px){
-  .book-panel{margin-top:36px; border-radius:6px;}
-  .book-panel iframe{height:1420px;}
+  .book-card{padding:26px 20px 24px; border-radius:10px; margin:0 -8px;}
+  .bk-row, .bk-choices{grid-template-columns:1fr;}
+  .bk-pref{grid-template-columns:1fr; gap:8px;}
+  .bk-legend{font-size:1.35rem;}
+  .bk-actions .btn{padding:.95em 1.2em;}
 }
 
 /* ============ FOOTER ============ */
@@ -392,6 +534,7 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
   .hero-ctas{flex-direction:column; align-items:flex-start;}
 }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 
 <body>
@@ -413,6 +556,8 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
   </symbol>
   <symbol id="ic-whatsapp" viewBox="0 0 24 24"><path d="M6.5 17.5L4 20L6.6 19.2C8 20 9 20.3 10.3 20.3C15 20.3 18.8 16.5 18.8 11.8C18.8 7.1 15 3.3 10.3 3.3C5.6 3.3 1.8 7.1 1.8 11.8C1.8 13.5 2.3 15 3.1 16.3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10.3C8 13.3 10.3 15.6 13.2 15.6C13.9 15.6 14.3 14.9 13.9 14.3L13.1 13.1C12.8 12.7 12.3 12.6 11.9 12.9L11.5 13.2C10.7 12.7 9.9 11.9 9.4 11.1L9.7 10.7C10 10.3 9.9 9.8 9.5 9.5L8.3 8.7C7.7 8.3 7 8.7 7 9.4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="ic-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H18.5C19.3 4 20 4.7 20 5.5V15C20 15.8 19.3 16.5 18.5 16.5H10L6 20V16.5H5.5C4.7 16.5 4 15.8 4 15V5.5Z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/><path d="M8.5 10.3H15.5M8.5 7.6H13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 10.5V7.5C8 5.3 9.8 3.5 12 3.5C14.2 3.5 16 5.3 16 7.5V10.5" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
   <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21C12 21 19 14.8 19 10C19 5.9 15.9 3 12 3C8.1 3 5 5.9 5 10C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
 </svg>
 
@@ -429,7 +574,7 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
     <a href="#mat">On the Mat</a>
     <a href="#path">Journey</a>
     <a href="#words">Words</a>
-    <a class="btn btn-primary" href="https://forms.gle/JhbFARMDFSuaWXqg7" target="_blank" rel="noopener">Contact <span class="arrow">→</span></a>
+    <a class="btn btn-primary" href="#book" data-book="nav">Book now <span class="arrow">→</span></a>
   </div>
   <button class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -444,7 +589,7 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
   <a href="#mat">On the Mat</a>
   <a href="#path">Journey</a>
   <a href="#words">Words</a>
-  <a class="btn btn-primary" href="https://forms.gle/JhbFARMDFSuaWXqg7" target="_blank" rel="noopener">Contact <span class="arrow">→</span></a>
+  <a class="btn btn-primary" href="#book" data-book="nav-mobile">Book now <span class="arrow">→</span></a>
 </div>
 
 <header class="hero" id="top">
@@ -457,7 +602,7 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
     <h1>The practice begins<br>before the city <em>wakes.</em></h1>
     <p class="hero-sub">Authentic Ashtanga, clinical yoga therapy, and yogic nutrition — one practitioner, one lineage, since 2012. No drop-in crowds. No generic flows.</p>
     <div class="hero-ctas">
-      <a class="btn btn-primary" href="https://forms.gle/JhbFARMDFSuaWXqg7" target="_blank" rel="noopener">Book Your Assessment <span class="arrow">→</span></a>
+      <a class="btn btn-primary" href="#book" data-book="hero">Book Your Assessment <span class="arrow">→</span></a>
       <a class="btn btn-ghost on-dark" href="#practice">See the Programs</a>
     </div>
   </div>
@@ -689,6 +834,7 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
       <h3 id="yogaModalTitle"></h3>
       <p id="yogaModalDesc"></p>
       <ul id="yogaModalBenefits"></ul>
+      <a class="btn btn-primary yoga-modal-cta" id="yogaModalCta" href="#book">Book an assessment <span class="arrow">→</span></a>
     </div>
   </div>
 </div>
@@ -753,21 +899,170 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
 </section>
 
 <section class="begin" id="begin">
-  <div class="wrap">
+  <div class="wrap begin-grid">
     <div class="begin-inner reveal">
       <p class="eyebrow on-dark">XI · Begin</p>
       <h2>Begin before the city wakes.</h2>
-      <p>One practitioner. One lineage. A practice built around your body, not a class schedule.</p>
-      <a class="btn btn-primary" href="https://forms.gle/JhbFARMDFSuaWXqg7" target="_blank" rel="noopener">Book Your Assessment <span class="arrow">→</span></a>
-      <p class="book-hint">Or fill it in right here ↓</p>
+      <p class="begin-lede">One practitioner. One lineage. A practice built around your body, not a class schedule.</p>
+      <ol class="next-steps">
+        <li><span class="ns-num">1</span><div><strong>Tell us about you</strong><span>Three short steps — about two minutes.</span></div></li>
+        <li><span class="ns-num">2</span><div><strong>We reach out within 24 hours</strong><span>A call or WhatsApp on the number you leave.</span></div></li>
+        <li><span class="ns-num">3</span><div><strong>Your assessment</strong><span>Posture, breath and history first — then a plan built around you.</span></div></li>
+      </ol>
+      <p class="begin-alt">Rather talk first? <a href="https://wa.me/919833182200?text=Hi%20livitup.fit%2C%20I%27d%20like%20to%20know%20more%20about%20your%20batches." target="_blank" rel="noopener"><svg><use href="#ic-whatsapp"/></svg>WhatsApp 98331 82200</a></p>
     </div>
-    <div class="book-panel reveal" id="book">
-      <iframe
-        src="https://docs.google.com/forms/d/e/1FAIpQLSe9PGrjsD99eQbJ6zaENFiwAmF2r-Uip6WBkKyw3HhXpG8IsQ/viewform?embedded=true"
-        title="Book your assessment — livitup.fit"
-        loading="lazy">
-        Loading…
-      </iframe>
+
+    <div class="book-card reveal" id="book">
+      <form class="bk" id="bookForm" action="submit.php" method="post" novalidate>
+        <div class="bk-head">
+          <div class="bk-progress" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+          <p class="bk-stepline" aria-live="polite"><span id="bkStepNum">Step 1 of 3</span><span class="bk-dot">·</span><span id="bkStepName">About you</span></p>
+        </div>
+
+        <div class="bk-restore" id="bkRestore" hidden>
+          <span>We kept what you filled in last time.</span>
+          <button type="button" id="bkDiscard">Start over</button>
+        </div>
+
+        <fieldset class="bk-step active" data-step="1" data-name="About you">
+          <legend class="bk-legend">Let's start with you.</legend>
+          <div class="bk-field">
+            <label for="bkName">Full name</label>
+            <input id="bkName" name="name" type="text" autocomplete="name" maxlength="150" required aria-describedby="bkNameErr">
+            <p class="bk-err" id="bkNameErr"></p>
+          </div>
+          <div class="bk-row">
+            <div class="bk-field">
+              <label for="bkPhone">Mobile number</label>
+              <div class="bk-tel">
+                <span class="bk-prefix" id="bkPrefix">+91</span>
+                <input id="bkPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="98331 82200" required aria-describedby="bkPhoneErr bkPhoneHint">
+              </div>
+              <p class="bk-hint" id="bkPhoneHint">Outside India? Start with + and your country code.</p>
+              <p class="bk-err" id="bkPhoneErr"></p>
+            </div>
+            <div class="bk-field">
+              <label for="bkEmail">Email</label>
+              <input id="bkEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="150" required aria-describedby="bkEmailErr">
+              <p class="bk-suggest" id="bkEmailSuggest" hidden>Did you mean <button type="button"></button>?</p>
+              <p class="bk-err" id="bkEmailErr"></p>
+            </div>
+          </div>
+          <div class="bk-field">
+            <label for="bkAddress">Address <span class="bk-opt">Optional</span></label>
+            <textarea id="bkAddress" name="address" rows="2" autocomplete="street-address" maxlength="1000" placeholder="Area and city is enough"></textarea>
+          </div>
+          <div class="bk-actions">
+            <button type="button" class="btn btn-primary bk-next">Continue <span class="arrow">→</span></button>
+          </div>
+        </fieldset>
+
+        <fieldset class="bk-step" data-step="2" data-name="Your practice">
+          <legend class="bk-legend">What brings you here?</legend>
+          <div class="bk-group" role="group" aria-labelledby="bkPathLabel" aria-describedby="bkPathErr">
+            <p class="bk-label" id="bkPathLabel">Which path are you exploring? <span class="bk-opt">Pick one or more</span></p>
+            <div class="bk-choices">
+              <label class="bk-choice"><input type="checkbox" name="path[]" value="ashtanga"><span class="bk-choice-box"><svg class="bk-ico"><use href="#ic-leaf"/></svg><b>Breath &amp; Movement</b><small>Ashtanga yoga</small><svg class="bk-tick"><use href="#ic-check"/></svg></span></label>
+              <label class="bk-choice"><input type="checkbox" name="path[]" value="nutrition"><span class="bk-choice-box"><svg class="bk-ico"><use href="#ic-bowl"/></svg><b>Fuel &amp; Vitality</b><small>Yogic nutrition</small><svg class="bk-tick"><use href="#ic-check"/></svg></span></label>
+              <label class="bk-choice"><input type="checkbox" name="path[]" value="synergy"><span class="bk-choice-box"><svg class="bk-ico"><use href="#ic-sun"/></svg><b>The Complete Synergy</b><small>Yoga and nutrition together</small><svg class="bk-tick"><use href="#ic-check"/></svg></span></label>
+              <label class="bk-choice"><input type="checkbox" name="path[]" value="talk"><span class="bk-choice-box"><svg class="bk-ico"><use href="#ic-chat"/></svg><b>Let's talk</b><small>My goals are a bit different</small><svg class="bk-tick"><use href="#ic-check"/></svg></span></label>
+            </div>
+            <p class="bk-err" id="bkPathErr"></p>
+          </div>
+
+          <p class="bk-label bk-sub">How would you like to train? <span class="bk-opt">Optional — helps us suggest the right batch</span></p>
+          <div class="bk-prefs">
+            <div class="bk-pref" role="radiogroup" aria-label="Mode">
+              <span class="bk-pref-name">Mode</span>
+              <div class="bk-pills">
+                <label class="bk-pill"><input type="radio" name="mode" value="online"><span>Online</span></label>
+                <label class="bk-pill"><input type="radio" name="mode" value="studio"><span>In-studio, Mahim</span></label>
+                <label class="bk-pill"><input type="radio" name="mode" value="either"><span>Either works</span></label>
+              </div>
+            </div>
+            <div class="bk-pref" role="radiogroup" aria-label="Format">
+              <span class="bk-pref-name">Format</span>
+              <div class="bk-pills">
+                <label class="bk-pill"><input type="radio" name="structure" value="group"><span>Group batch</span></label>
+                <label class="bk-pill"><input type="radio" name="structure" value="personal"><span>Personal training</span></label>
+                <label class="bk-pill"><input type="radio" name="structure" value="unsure"><span>Not sure yet</span></label>
+              </div>
+            </div>
+            <div class="bk-pref" role="radiogroup" aria-label="Who is practising">
+              <span class="bk-pref-name">Who's practising</span>
+              <div class="bk-pills">
+                <label class="bk-pill"><input type="radio" name="age_group" value="adult"><span>Me</span></label>
+                <label class="bk-pill"><input type="radio" name="age_group" value="senior"><span>A senior citizen</span></label>
+                <label class="bk-pill"><input type="radio" name="age_group" value="child"><span>My child</span></label>
+              </div>
+            </div>
+            <div class="bk-pref" role="radiogroup" aria-label="Best time">
+              <span class="bk-pref-name">Best time</span>
+              <div class="bk-pills">
+                <label class="bk-pill"><input type="radio" name="time_pref" value="early"><span>Early morning</span></label>
+                <label class="bk-pill"><input type="radio" name="time_pref" value="morning"><span>Morning</span></label>
+                <label class="bk-pill"><input type="radio" name="time_pref" value="evening"><span>Evening</span></label>
+                <label class="bk-pill"><input type="radio" name="time_pref" value="flexible"><span>Flexible</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="bk-note" id="bkChildNote" hidden>Booking for your child? Keep your own name and number on the form, and tell us their age in the health notes on the next step.</p>
+
+          <div class="bk-actions">
+            <button type="button" class="btn btn-ghost bk-back">Back</button>
+            <button type="button" class="btn btn-primary bk-next">Continue <span class="arrow">→</span></button>
+          </div>
+        </fieldset>
+
+        <fieldset class="bk-step" data-step="3" data-name="Your health">
+          <legend class="bk-legend">A few health questions.</legend>
+          <p class="bk-intro"><svg><use href="#ic-lock"/></svg>So every posture we teach is safe for you. This stays between you and your instructor.</p>
+          <div class="bk-group" role="group" aria-labelledby="bkMedLabel" aria-describedby="bkMedErr">
+            <p class="bk-label" id="bkMedLabel">Do any of these apply to you?</p>
+            <div class="bk-checks">
+              <label class="bk-check"><input type="checkbox" name="medical[]" value="injuries"><span class="bk-check-box"><svg><use href="#ic-check"/></svg></span><span>Current injuries — back, knees, neck or shoulders</span></label>
+              <label class="bk-check"><input type="checkbox" name="medical[]" value="cardio"><span class="bk-check-box"><svg><use href="#ic-check"/></svg></span><span>High blood pressure, heart condition, epilepsy or vertigo</span></label>
+              <label class="bk-check"><input type="checkbox" name="medical[]" value="joints"><span class="bk-check-box"><svg><use href="#ic-check"/></svg></span><span>Arthritis, osteoporosis or carpal tunnel syndrome</span></label>
+              <label class="bk-check"><input type="checkbox" name="medical[]" value="surgery"><span class="bk-check-box"><svg><use href="#ic-check"/></svg></span><span>Major surgery in the last 12 months</span></label>
+              <label class="bk-check bk-check-none"><input type="checkbox" name="medical[]" value="none" id="bkMedNone"><span class="bk-check-box"><svg><use href="#ic-check"/></svg></span><span>None of these apply to me</span></label>
+            </div>
+            <p class="bk-err" id="bkMedErr"></p>
+          </div>
+          <div class="bk-field">
+            <label for="bkNotes" id="bkNotesLabel">Other conditions, limitations or medications <span class="bk-opt" id="bkNotesOpt" hidden>Optional</span></label>
+            <textarea id="bkNotes" name="medical_notes" rows="3" maxlength="2000" aria-describedby="bkNotesErr" placeholder="e.g. L4–L5 disc bulge, on thyroid medication, 6 months pregnant"></textarea>
+            <p class="bk-err" id="bkNotesErr"></p>
+          </div>
+          <div class="bk-field">
+            <label for="bkComments">Anything else? <span class="bk-opt">Optional</span></label>
+            <textarea id="bkComments" name="comments" rows="2" maxlength="2000" placeholder="Goals, questions, preferred days…"></textarea>
+          </div>
+          <label class="bk-check bk-consent"><input type="checkbox" name="consent" value="1" id="bkConsent" aria-describedby="bkConsentErr"><span class="bk-check-box"><svg><use href="#ic-check"/></svg></span><span>I agree to livitup.fit storing these details to contact me about my practice.</span></label>
+          <p class="bk-err" id="bkConsentErr"></p>
+
+          <div class="bk-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <input type="hidden" name="t" id="bkT" value="">
+          <input type="hidden" name="source" id="bkSource" value="">
+
+          <div class="bk-banner" id="bkBanner" role="alert" hidden></div>
+
+          <div class="bk-actions">
+            <button type="button" class="btn btn-ghost bk-back">Back</button>
+            <button type="submit" class="btn btn-primary bk-submit"><span class="bk-spinner" aria-hidden="true"></span><span class="bk-submit-label">Book my assessment</span> <span class="arrow">→</span></button>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="bk-done" id="bkDone" hidden tabindex="-1">
+        <svg class="bk-done-mark" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+        <h3>Thank you<span id="bkDoneName"></span>.</h3>
+        <p>Your details are with us. Expect a call or WhatsApp within 24 hours to set up your assessment.</p>
+        <dl class="bk-summary" id="bkSummary"></dl>
+        <div class="bk-done-actions">
+          <a class="btn btn-primary" id="bkDoneWa" href="https://wa.me/919833182200" target="_blank" rel="noopener"><svg class="bk-btn-ico"><use href="#ic-whatsapp"/></svg>Can't wait? WhatsApp us</a>
+          <a class="btn btn-ghost" href="#mat">Explore the practices</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -809,7 +1104,7 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
       </a>
     </div>
     <div class="foot-bottom">
-      <p class="note">Book a batch or an assessment through the form — <a href="https://forms.gle/JhbFARMDFSuaWXqg7" target="_blank" rel="noopener" style="color:var(--accent-2); text-decoration:underline;">forms.gle/JhbFARMDFSuaWXqg7</a></p>
+      <p class="note">Book a batch or an assessment — <a href="#book" data-book="footer" style="color:var(--accent-2); text-decoration:underline;">fill in the booking form</a> and we'll reach out within 24 hours.</p>
       <p>© 2026 livitup.fit — practising since 2012.</p>
     </div>
   </div>
@@ -1007,6 +1302,429 @@ footer{background:var(--deep-2); color:var(--deep-text-muted); padding:64px 0 36
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && modal.classList.contains('open')) closeYogaModal();
   });
+
+  // Booking form
+  var form = document.getElementById('bookForm');
+  if(form){
+    var bookCard = document.getElementById('book');
+    var steps = Array.prototype.slice.call(form.querySelectorAll('.bk-step'));
+    var bars = form.querySelectorAll('.bk-progress span');
+    var stepNumEl = document.getElementById('bkStepNum');
+    var stepNameEl = document.getElementById('bkStepName');
+    var banner = document.getElementById('bkBanner');
+    var submitBtn = form.querySelector('.bk-submit');
+    var submitLabel = form.querySelector('.bk-submit-label');
+    var done = document.getElementById('bkDone');
+    var phone = document.getElementById('bkPhone');
+    var telWrap = phone.closest('.bk-tel');
+    var email = document.getElementById('bkEmail');
+    var suggest = document.getElementById('bkEmailSuggest');
+    var medNone = document.getElementById('bkMedNone');
+    var notes = document.getElementById('bkNotes');
+    var notesOpt = document.getElementById('bkNotesOpt');
+    var childNote = document.getElementById('bkChildNote');
+    var restoreBar = document.getElementById('bkRestore');
+    var tField = document.getElementById('bkT');
+    var sourceField = document.getElementById('bkSource');
+    var WA = 'https://wa.me/919833182200';
+    var DRAFT_KEY = 'lv-booking-draft';
+    var current = 0;
+    var touched = {};
+
+    tField.value = String(Date.now());
+    steps.forEach(function(s){ s.querySelector('.bk-legend').setAttribute('tabindex', '-1'); });
+
+    var field = function(n){ return form.elements.namedItem(n); };
+    var checkedVals = function(n){
+      return Array.prototype.map.call(form.querySelectorAll('input[name="' + n + '"]:checked'), function(i){ return i.value; });
+    };
+    var onlyNone = function(){ var m = checkedVals('medical[]'); return m.length === 1 && m[0] === 'none'; };
+
+    function setError(input, errId, msg){
+      var el = document.getElementById(errId);
+      el.textContent = msg || '';
+      if(input){
+        if(msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      } else {
+        el.parentNode.classList.toggle('has-err', !!msg);
+      }
+      return !msg;
+    }
+
+    function validPhone(v){
+      v = v.trim();
+      var d = v.replace(/\D/g, '');
+      if(v.charAt(0) === '+' && d.indexOf('91') !== 0) return d.length >= 8 && d.length <= 15;
+      return /^[6-9]\d{9}$/.test(d.replace(/^(91|0)(?=\d{10}$)/, ''));
+    }
+
+    var rules = {
+      name: function(){
+        var el = field('name');
+        return setError(el, 'bkNameErr', el.value.trim().length < 2 ? 'Please enter your full name.' : '');
+      },
+      phone: function(){
+        var v = phone.value.trim();
+        var msg = !v ? 'We need a number to reach you.'
+          : validPhone(v) ? ''
+          : v.charAt(0) === '+' ? 'Include your country code and full number.'
+          : 'Enter a 10-digit mobile number.';
+        return setError(phone, 'bkPhoneErr', msg);
+      },
+      email: function(){
+        var v = email.value.trim();
+        return setError(email, 'bkEmailErr', !v ? 'Please enter your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : "That email doesn't look quite right.");
+      },
+      path: function(){
+        return setError(null, 'bkPathErr', checkedVals('path[]').length ? '' : 'Pick at least one path to continue.');
+      },
+      medical: function(){
+        return setError(null, 'bkMedErr', checkedVals('medical[]').length ? '' : 'Tick any that apply, or "None of these apply to me".');
+      },
+      medical_notes: function(){
+        var need = checkedVals('medical[]').length && !onlyNone();
+        return setError(notes, 'bkNotesErr', need && notes.value.trim().length < 2 ? 'Tell us a little about what you ticked above.' : '');
+      },
+      consent: function(){
+        var c = field('consent');
+        return setError(c, 'bkConsentErr', c.checked ? '' : 'Please agree so we can get in touch.');
+      }
+    };
+    var stepRules = [['name', 'phone', 'email'], ['path'], ['medical', 'medical_notes', 'consent']];
+    var focusTarget = {
+      name: function(){ return field('name'); }, phone: function(){ return phone; }, email: function(){ return email; },
+      path: function(){ return form.querySelector('input[name="path[]"]'); },
+      medical: function(){ return form.querySelector('input[name="medical[]"]'); },
+      medical_notes: function(){ return notes; }, consent: function(){ return field('consent'); }
+    };
+
+    function focusEl(el){
+      if(!el) return;
+      el.focus({preventScroll: true});
+      var r = el.getBoundingClientRect();
+      if(r.top < 90 || r.bottom > window.innerHeight - 40) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'center'});
+    }
+
+    function validateStep(i, focus){
+      var firstBad = null;
+      stepRules[i].forEach(function(r){ if(!rules[r]() && !firstBad) firstBad = r; });
+      if(firstBad && focus) focusEl(focusTarget[firstBad]());
+      return !firstBad;
+    }
+
+    function show(i, dir){
+      if(i !== current){
+        steps[current].classList.remove('active', 'from-left');
+        current = i;
+      }
+      var s = steps[i];
+      s.classList.remove('active', 'from-left');
+      void s.offsetWidth;
+      s.classList.toggle('from-left', dir < 0);
+      s.classList.add('active');
+      Array.prototype.forEach.call(bars, function(b, j){ b.classList.toggle('on', j <= i); });
+      stepNumEl.textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
+      stepNameEl.textContent = s.getAttribute('data-name');
+      if(dir !== 0){
+        var top = bookCard.getBoundingClientRect().top;
+        if(top < 0) bookCard.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+        setTimeout(function(){ s.querySelector('.bk-legend').focus({preventScroll: true}); }, reduced ? 0 : 120);
+      }
+      saveDraft();
+    }
+
+    form.addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if(!b) return;
+      if(b.classList.contains('bk-next')){ if(validateStep(current, true)) show(current + 1, 1); }
+      else if(b.classList.contains('bk-back')){ show(current - 1, -1); }
+    });
+
+    form.addEventListener('keydown', function(e){
+      var t = e.target;
+      if(e.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'radio' && current < steps.length - 1){
+        e.preventDefault();
+        if(validateStep(current, true)) show(current + 1, 1);
+      }
+    });
+
+    ['name', 'phone', 'email'].forEach(function(n){
+      var el = field(n);
+      el.addEventListener('blur', function(){ if(el.value.trim()){ touched[n] = true; rules[n](); } });
+      el.addEventListener('input', function(){ if(touched[n] || el.hasAttribute('aria-invalid')) rules[n](); });
+    });
+    notes.addEventListener('input', function(){ if(notes.hasAttribute('aria-invalid')) rules.medical_notes(); });
+
+    phone.addEventListener('input', function(){
+      var v = phone.value;
+      var intl = v.trim().charAt(0) === '+';
+      telWrap.classList.toggle('intl', intl);
+      if(intl || phone.selectionStart !== v.length) return;
+      var d = v.replace(/\D/g, '');
+      if(d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+      else if(d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+      if(d.length > 10) return;
+      var f = d.length > 5 ? d.slice(0, 5) + ' ' + d.slice(5) : d;
+      if(f !== v) phone.value = f;
+    });
+
+    var domains = ['gmail.com', 'yahoo.com', 'yahoo.co.in', 'hotmail.com', 'outlook.com', 'icloud.com', 'rediffmail.com', 'live.com'];
+    function lev(a, b){
+      var dp = [];
+      for(var i = 0; i <= a.length; i++){ dp[i] = [i]; }
+      for(var j = 1; j <= b.length; j++){ dp[0][j] = j; }
+      for(i = 1; i <= a.length; i++){
+        for(j = 1; j <= b.length; j++){
+          dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        }
+      }
+      return dp[a.length][b.length];
+    }
+    function checkSuggest(){
+      suggest.hidden = true;
+      var v = email.value.trim().toLowerCase();
+      var at = v.lastIndexOf('@');
+      if(at < 1) return;
+      var dom = v.slice(at + 1);
+      if(!dom || domains.indexOf(dom) !== -1) return;
+      var best = null, bestD = 3;
+      domains.forEach(function(d){ var x = lev(dom, d); if(x < bestD){ bestD = x; best = d; } });
+      if(best && bestD <= 2){
+        suggest.querySelector('button').textContent = v.slice(0, at + 1) + best;
+        suggest.hidden = false;
+      }
+    }
+    email.addEventListener('blur', checkSuggest);
+    suggest.querySelector('button').addEventListener('click', function(){
+      email.value = this.textContent;
+      suggest.hidden = true;
+      rules.email();
+      saveDraft();
+      email.focus();
+    });
+
+    function updateNotes(){
+      var meds = checkedVals('medical[]');
+      var none = onlyNone();
+      notesOpt.hidden = !none;
+      notes.placeholder = none ? 'Nothing else to add? Leave this blank.'
+        : meds.length ? 'Tell us a little more — e.g. which knee, when the surgery was, any current medication'
+        : 'e.g. L4–L5 disc bulge, on thyroid medication, 6 months pregnant';
+      if(none) setError(notes, 'bkNotesErr', '');
+    }
+
+    form.addEventListener('change', function(e){
+      var t = e.target;
+      if(t.name === 'medical[]'){
+        if(t.checked && t.value === 'none'){
+          form.querySelectorAll('input[name="medical[]"]').forEach(function(i){ if(i !== t) i.checked = false; });
+        } else if(t.checked){
+          medNone.checked = false;
+        }
+        updateNotes();
+        if(document.getElementById('bkMedErr').textContent) rules.medical();
+      }
+      if(t.name === 'path[]' && document.getElementById('bkPathErr').textContent) rules.path();
+      if(t.name === 'age_group') childNote.hidden = t.value !== 'child';
+      if(t.name === 'consent' && t.checked) rules.consent();
+      saveDraft();
+    });
+
+    var saveTimer;
+    function serialize(){
+      var data = {};
+      Array.prototype.forEach.call(form.elements, function(el){
+        if(!el.name || ['website', 't', 'source', 'consent'].indexOf(el.name) !== -1) return;
+        if(el.type === 'checkbox' || el.type === 'radio'){
+          if(el.checked) (data[el.name] = data[el.name] || []).push(el.value);
+        } else if(el.value){
+          data[el.name] = el.value;
+        }
+      });
+      return data;
+    }
+    function saveDraft(){
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function(){
+        try {
+          var d = serialize();
+          if(Object.keys(d).length) localStorage.setItem(DRAFT_KEY, JSON.stringify({at: Date.now(), data: d}));
+        } catch(err){}
+      }, 300);
+    }
+    form.addEventListener('input', saveDraft);
+
+    function syncDerived(){
+      updateNotes();
+      telWrap.classList.toggle('intl', phone.value.trim().charAt(0) === '+');
+      var age = form.querySelector('input[name="age_group"]:checked');
+      childNote.hidden = !(age && age.value === 'child');
+    }
+
+    function loadDraft(){
+      try {
+        var raw = localStorage.getItem(DRAFT_KEY);
+        if(!raw) return;
+        var d = JSON.parse(raw);
+        if(!d || !d.data || Date.now() - d.at > 14 * 864e5){ localStorage.removeItem(DRAFT_KEY); return; }
+        Object.keys(d.data).forEach(function(name){
+          var val = d.data[name];
+          if(Array.isArray(val)){
+            form.querySelectorAll('input[name="' + name + '"]').forEach(function(i){ i.checked = val.indexOf(i.value) !== -1; });
+          } else {
+            var el = form.elements.namedItem(name);
+            if(el && el.tagName) el.value = String(val);
+          }
+        });
+        syncDerived();
+        restoreBar.hidden = false;
+      } catch(err){}
+    }
+
+    function clearErrors(){
+      form.querySelectorAll('.bk-err').forEach(function(el){ el.textContent = ''; el.parentNode.classList.remove('has-err'); });
+      form.querySelectorAll('[aria-invalid]').forEach(function(el){ el.removeAttribute('aria-invalid'); });
+      banner.hidden = true;
+      suggest.hidden = true;
+      touched = {};
+    }
+
+    document.getElementById('bkDiscard').addEventListener('click', function(){
+      try { localStorage.removeItem(DRAFT_KEY); } catch(err){}
+      form.reset();
+      tField.value = String(Date.now());
+      clearErrors();
+      syncDerived();
+      restoreBar.hidden = true;
+      show(0, 0);
+      field('name').focus();
+    });
+
+    function prefill(path, source, note){
+      if(path){
+        var el = form.querySelector('input[name="path[]"][value="' + path + '"]');
+        if(el){ el.checked = true; rules.path(); }
+      }
+      if(source) sourceField.value = source;
+      var c = field('comments');
+      if(note && !c.value.trim()) c.value = note;
+      saveDraft();
+    }
+
+    var practiceNames = {hatha: 'Hatha', vinyasa: 'Vinyasa', ashtanga: 'Ashtanga', prenatal: 'Prenatal', postnatal: 'Postnatal'};
+    var currentPractice = null;
+    document.querySelectorAll('.mat-card[data-yoga]').forEach(function(card){
+      card.addEventListener('click', function(){ currentPractice = card.getAttribute('data-yoga'); });
+    });
+    var modalCta = document.getElementById('yogaModalCta');
+    modalCta.addEventListener('click', function(e){
+      e.preventDefault();
+      closeYogaModal();
+      if(currentPractice){
+        prefill('ashtanga', 'practice:' + currentPractice, "I'm interested in " + practiceNames[currentPractice] + ' yoga.');
+      }
+      bookCard.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+      setTimeout(function(){ field('name').focus({preventScroll: true}); }, reduced ? 0 : 600);
+    });
+
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('[data-book]');
+      if(a && !sourceField.value) sourceField.value = a.getAttribute('data-book');
+    });
+
+    function applyServerErrors(errors){
+      var map = {name: ['bkNameErr', field('name')], phone: ['bkPhoneErr', phone], email: ['bkEmailErr', email],
+        path: ['bkPathErr', null], medical: ['bkMedErr', null], medical_notes: ['bkNotesErr', notes], consent: ['bkConsentErr', field('consent')]};
+      var firstStep = null, firstKey = null;
+      Object.keys(errors).forEach(function(k){
+        if(!map[k]) return;
+        setError(map[k][1], map[k][0], errors[k]);
+        var stepIdx = stepRules.findIndex(function(list){ return list.indexOf(k) !== -1; });
+        if(firstStep === null || stepIdx < firstStep){ firstStep = stepIdx; firstKey = k; }
+      });
+      if(firstStep !== null){
+        if(firstStep !== current) show(firstStep, firstStep < current ? -1 : 1);
+        setTimeout(function(){ focusEl(focusTarget[firstKey]()); }, reduced ? 0 : 200);
+      }
+    }
+
+    function fail(message){
+      banner.textContent = (message || "We couldn't send that just now — please check your connection and try again.") + ' ';
+      var a = document.createElement('a');
+      a.href = WA + '?text=' + encodeURIComponent("Hi livitup.fit, I tried to book an assessment on the website but the form didn't go through.");
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Or WhatsApp us instead.';
+      banner.appendChild(a);
+      banner.hidden = false;
+      focusEl(banner);
+    }
+
+    function labelsFor(name, selector){
+      return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function(i){
+        return i.parentNode.querySelector(selector).textContent.trim();
+      });
+    }
+
+    function success(body){
+      try { localStorage.removeItem(DRAFT_KEY); } catch(err){}
+      var fullName = field('name').value.trim();
+      var first = body.firstName || fullName.split(' ')[0] || '';
+      document.getElementById('bkDoneName').textContent = first ? ', ' + first : '';
+      var rows = [
+        ['Path', labelsFor('path[]', 'b').join(', ')],
+        ['Prefers', ['mode', 'structure', 'age_group', 'time_pref'].map(function(n){ return labelsFor(n, 'span')[0]; }).filter(function(v){ return v && v !== 'Me'; }).join(' · ')],
+        ['We\'ll call', (telWrap.classList.contains('intl') ? '' : '+91 ') + phone.value.trim()]
+      ];
+      var dl = document.getElementById('bkSummary');
+      dl.textContent = '';
+      rows.forEach(function(r){
+        if(!r[1]) return;
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = r[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      document.getElementById('bkDoneWa').href = WA + '?text=' + encodeURIComponent('Hi livitup.fit, I just booked an assessment on your website. — ' + fullName);
+      form.hidden = true;
+      done.hidden = false;
+      bookCard.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+      done.focus({preventScroll: true});
+    }
+
+    form.addEventListener('submit', function(e){
+      if(!window.fetch || !window.FormData) return;
+      e.preventDefault();
+      for(var i = 0; i < steps.length; i++){
+        if(!validateStep(i, false)){
+          if(i !== current) show(i, i < current ? -1 : 1);
+          setTimeout(function(){ validateStep(current, true); }, reduced ? 0 : 150);
+          return;
+        }
+      }
+      banner.hidden = true;
+      submitBtn.classList.add('is-loading');
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = 'Booking…';
+      var reset = function(){
+        submitBtn.classList.remove('is-loading');
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = 'Book my assessment';
+      };
+      fetch(form.getAttribute('action'), {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}, credentials: 'same-origin'})
+        .then(function(r){
+          return r.json().then(function(j){ return {status: r.status, body: j}; }, function(){ return {status: r.status, body: null}; });
+        })
+        .then(function(res){
+          reset();
+          if(res.body && res.body.ok) return success(res.body);
+          if(res.status === 422 && res.body && res.body.errors) return applyServerErrors(res.body.errors);
+          fail(res.body && res.body.message);
+        })
+        .catch(function(){ reset(); fail(); });
+    });
+
+    loadDraft();
+  }
 })();
 </script>
 
